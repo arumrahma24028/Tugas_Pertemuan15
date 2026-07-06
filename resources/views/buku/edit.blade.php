@@ -1,244 +1,309 @@
-@extends('layouts.app')
- 
-@section('title', 'Edit Buku')
- 
-@section('content')
-<div class="row justify-content-center">
-    <div class="col-md-10">
-        <div class="card">
-            <div class="card-header bg-warning">
-                <h4 class="mb-0">
-                    <i class="bi bi-pencil-square"></i>
-                    Edit Buku: {{ $buku->judul }}
-                </h4>
-            </div>
-            <div class="card-body">
-                <form action="{{ route('buku.update', $buku->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
-                    
-                    <div class="row">
-                        {{-- Kode Buku --}}
-                        <div class="col-md-4 mb-3">
-                            <label for="kode_buku" class="form-label">
-                                Kode Buku <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" 
-                                   name="kode_buku" 
-                                   id="kode_buku" 
-                                   class="form-control @error('kode_buku') is-invalid @enderror"
-                                   value="{{ old('kode_buku', $buku->kode_buku) }}">
-                            @error('kode_buku')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Edit Buku') }}
+        </h2>
+    </x-slot>
+
+    <div class="py-8">
+        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
+
+            {{-- Card Form --}}
+            <div class="bg-white shadow rounded-lg">
+
+                <div class="px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+                        <i class="bi bi-pencil-square"></i>
+                        Edit Buku : {{ $buku->judul }}
+                    </h3>
+                </div>
+
+                <div class="p-6">
+
+                    <form action="{{ route('buku.update',$buku->id) }}" method="POST">
+                        @csrf
+                        @method('PUT')
+
+                        {{-- Baris 1 --}}
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                            {{-- Kode Buku --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Kode Buku <span class="text-red-500">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="kode_buku"
+                                    value="{{ old('kode_buku',$buku->kode_buku) }}"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('kode_buku')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Judul --}}
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Judul Buku <span class="text-red-500">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="judul"
+                                    value="{{ old('judul',$buku->judul) }}"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('judul')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
                         </div>
-                        
-                        {{-- Judul --}}
-                        <div class="col-md-8 mb-3">
-                            <label for="judul" class="form-label">
-                                Judul Buku <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" 
-                                   name="judul" 
-                                   id="judul" 
-                                   class="form-control @error('judul') is-invalid @enderror"
-                                   value="{{ old('judul', $buku->judul) }}">
-                            @error('judul')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+
+                        {{-- Baris 2 --}}
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+
+                            {{-- Kategori --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Kategori <span class="text-red-500">*</span>
+                                </label>
+
+                                <select
+                                    name="kategori"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                    <option value="">-- Pilih Kategori --</option>
+
+                                    @foreach(['Programming','Database','Web Design','Networking','Data Science'] as $kat)
+
+                                        <option value="{{ $kat }}"
+                                            {{ old('kategori',$buku->kategori)==$kat ? 'selected' : '' }}>
+                                            {{ $kat }}
+                                        </option>
+
+                                    @endforeach
+
+                                </select>
+
+                                @error('kategori')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Pengarang --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Pengarang <span class="text-red-500">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="pengarang"
+                                    value="{{ old('pengarang',$buku->pengarang) }}"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('pengarang')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Penerbit --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Penerbit <span class="text-red-500">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="penerbit"
+                                    value="{{ old('penerbit',$buku->penerbit) }}"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('penerbit')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
                         </div>
-                    </div>
-                    
-                    <div class="row">
-                        {{-- Kategori --}}
-                        <div class="col-md-4 mb-3">
-                            <label for="kategori" class="form-label">
-                                Kategori <span class="text-danger">*</span>
-                            </label>
-                            <select name="kategori" 
-                                    id="kategori" 
-                                    class="form-select @error('kategori') is-invalid @enderror">
-                                <option value="">-- Pilih Kategori --</option>
-                                @foreach(['Programming', 'Database', 'Web Design', 'Networking', 'Data Science'] as $kat)
-                                    <option value="{{ $kat }}" 
-                                            {{ old('kategori', $buku->kategori) == $kat ? 'selected' : '' }}>
-                                        {{ $kat }}
+
+                        {{-- Baris 3 --}}
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mt-5">
+
+                            {{-- Tahun --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Tahun Terbit
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="tahun_terbit"
+                                    value="{{ old('tahun_terbit',$buku->tahun_terbit) }}"
+                                    min="1900"
+                                    max="{{ date('Y') }}"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('tahun_terbit')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- ISBN --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    ISBN
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="isbn"
+                                    value="{{ old('isbn',$buku->isbn) }}"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('isbn')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Bahasa --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Bahasa
+                                </label>
+
+                                <select
+                                    name="bahasa"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                    <option value="Indonesia"
+                                        {{ old('bahasa',$buku->bahasa)=='Indonesia' ? 'selected' : '' }}>
+                                        Indonesia
                                     </option>
-                                @endforeach
-                            </select>
-                            @error('kategori')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+
+                                    <option value="Inggris"
+                                        {{ old('bahasa',$buku->bahasa)=='Inggris' ? 'selected' : '' }}>
+                                        Inggris
+                                    </option>
+
+                                </select>
+
+                                @error('bahasa')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Harga --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Harga
+                                </label>
+
+                                <input
+                                    id="harga"
+                                    type="number"
+                                    name="harga"
+                                    value="{{ old('harga',$buku->harga) }}"
+                                    min="0"
+                                    step="1000"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('harga')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Stok --}}
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Stok
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="stok"
+                                    value="{{ old('stok',$buku->stok) }}"
+                                    min="0"
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('stok')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
                         </div>
-                        
-                        {{-- Pengarang --}}
-                        <div class="col-md-4 mb-3">
-                            <label for="pengarang" class="form-label">
-                                Pengarang <span class="text-danger">*</span>
+
+                        {{-- Deskripsi --}}
+                        <div class="mt-5">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Deskripsi
                             </label>
-                            <input type="text" 
-                                   name="pengarang" 
-                                   id="pengarang" 
-                                   class="form-control @error('pengarang') is-invalid @enderror"
-                                   value="{{ old('pengarang', $buku->pengarang) }}">
-                            @error('pengarang')
-                                <div class="invalid-feedback">{{ $message }}</div>
+
+                            <textarea
+                                name="deskripsi"
+                                rows="4"
+                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('deskripsi',$buku->deskripsi) }}</textarea>
+
+                            @error('deskripsi')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
-                        
-                        {{-- Penerbit --}}
-                        <div class="col-md-4 mb-3">
-                            <label for="penerbit" class="form-label">
-                                Penerbit <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" 
-                                   name="penerbit" 
-                                   id="penerbit" 
-                                   class="form-control @error('penerbit') is-invalid @enderror"
-                                   value="{{ old('penerbit', $buku->penerbit) }}">
-                            @error('penerbit')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+
+                        {{-- Tombol --}}
+                        <div class="flex justify-between mt-8">
+
+                            <a href="{{ route('buku.show',$buku->id) }}"
+                               class="px-5 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600">
+                                Kembali
+                            </a>
+
+                            <button
+                                type="submit"
+                                id="submitBtn"
+                                class="px-5 py-2 bg-amber-500 text-white rounded-md hover:bg-amber-600">
+                                Update Buku
+                            </button>
+
                         </div>
-                    </div>
-                    
-                    <div class="row">
-                        {{-- Tahun Terbit --}}
-                        <div class="col-md-3 mb-3">
-                            <label for="tahun_terbit" class="form-label">
-                                Tahun Terbit <span class="text-danger">*</span>
-                            </label>
-                            <input type="number" 
-                                   name="tahun_terbit" 
-                                   id="tahun_terbit" 
-                                   class="form-control @error('tahun_terbit') is-invalid @enderror"
-                                   value="{{ old('tahun_terbit', $buku->tahun_terbit) }}"
-                                   min="1900"
-                                   max="{{ date('Y') }}">
-                            @error('tahun_terbit')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        
-                        {{-- ISBN --}}
-                        <div class="col-md-3 mb-3">
-                            <label for="isbn" class="form-label">ISBN</label>
-                            <input type="text" 
-                                   name="isbn" 
-                                   id="isbn" 
-                                   class="form-control @error('isbn') is-invalid @enderror"
-                                   value="{{ old('isbn', $buku->isbn) }}">
-                            @error('isbn')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        
-                        {{-- Bahasa --}}
-                        <div class="col-md-2 mb-3">
-                            <label for="bahasa" class="form-label">
-                                Bahasa <span class="text-danger">*</span>
-                            </label>
-                            <select name="bahasa" 
-                                    id="bahasa" 
-                                    class="form-select @error('bahasa') is-invalid @enderror">
-                                <option value="Indonesia" {{ old('bahasa', $buku->bahasa) == 'Indonesia' ? 'selected' : '' }}>
-                                    Indonesia
-                                </option>
-                                <option value="Inggris" {{ old('bahasa', $buku->bahasa) == 'Inggris' ? 'selected' : '' }}>
-                                    Inggris
-                                </option>
-                            </select>
-                            @error('bahasa')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        
-                        {{-- Harga --}}
-                        <div class="col-md-2 mb-3">
-                            <label for="harga" class="form-label">
-                                Harga <span class="text-danger">*</span>
-                            </label>
-                            <input type="number" 
-                                   name="harga" 
-                                   id="harga" 
-                                   class="form-control @error('harga') is-invalid @enderror"
-                                   value="{{ old('harga', $buku->harga) }}"
-                                   min="0"
-                                   step="1000">
-                            @error('harga')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        
-                        {{-- Stok --}}
-                        <div class="col-md-2 mb-3">
-                            <label for="stok" class="form-label">
-                                Stok <span class="text-danger">*</span>
-                            </label>
-                            <input type="number" 
-                                   name="stok" 
-                                   id="stok" 
-                                   class="form-control @error('stok') is-invalid @enderror"
-                                   value="{{ old('stok', $buku->stok) }}"
-                                   min="0">
-                            @error('stok')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                    
-                    {{-- Deskripsi --}}
-                    <div class="mb-3">
-                        <label for="deskripsi" class="form-label">Deskripsi</label>
-                        <textarea name="deskripsi" 
-                                  id="deskripsi" 
-                                  rows="4" 
-                                  class="form-control @error('deskripsi') is-invalid @enderror">{{ old('deskripsi', $buku->deskripsi) }}</textarea>
-                        @error('deskripsi')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <hr>
-                    
-                    {{-- Buttons --}}
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('buku.show', $buku->id) }}" class="btn btn-secondary">
-                            <i class="bi bi-arrow-left"></i> Kembali
-                        </a>
-                        <button type="submit" class="btn btn-warning">
-                            <i class="bi bi-save"></i> Update Buku
-                        </button>
-                    </div>
-                </form>
+
+                    </form>
+
+                </div>
             </div>
-        </div>
-        
-        {{-- Info Update --}}
-        <div class="card mt-3">
-            <div class="card-body">
-                <small class="text-muted">
-                    <i class="bi bi-info-circle"></i>
-                    <strong>Informasi:</strong><br />
-                    - Buku ditambahkan: {{ $buku->created_at->format('d M Y H:i') }}<br />
-                    - Terakhir diupdate: {{ $buku->updated_at->format('d M Y H:i') }}
-                </small>
+
+            {{-- Informasi --}}
+            <div class="bg-white shadow rounded-lg mt-6">
+                <div class="p-6 text-sm text-gray-600">
+
+                    <h4 class="font-semibold mb-2">
+                        Informasi
+                    </h4>
+
+                    <p>
+                        <strong>Buku ditambahkan :</strong>
+                        {{ $buku->created_at->format('d M Y H:i') }}
+                    </p>
+
+                    <p class="mt-1">
+                        <strong>Terakhir diperbarui :</strong>
+                        {{ $buku->updated_at->format('d M Y H:i') }}
+                    </p>
+
+                </div>
             </div>
+
         </div>
     </div>
-</div>
-@endsection
-@push('scripts')
-<script>
-    // Loading state saat submit form
-    document.querySelectorAll('form').forEach(form => {
-        form.addEventListener('submit', function() {
-            const submitBtn = this.querySelector('button[type="submit"]');
-            if (submitBtn && !this.classList.contains('delete-form')) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
-            }
+
+    <script>
+        document.querySelector("form").addEventListener("submit", function () {
+            const btn = document.getElementById("submitBtn");
+            btn.disabled = true;
+            btn.innerHTML = "Menyimpan...";
         });
-    });
-</script>
-@endpush
+    </script>
+
+</x-app-layout>

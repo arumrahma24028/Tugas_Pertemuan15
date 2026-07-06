@@ -150,15 +150,28 @@
                             </div>
                             
                             <div>
-                                @if($transaksi->status == 'Dipinjam')
-                                    <form action="{{ route('transaksi.kembalikan', $transaksi->id) }}" method="POST">
+                                {{-- Di dalam card body detail transaksi --}}
+                                @if($transaksi->status === 'Dipinjam')
+                                    <button type="button" class="btn btn-success" id="btn-kembalikan">
+                                        <i class="bi bi-arrow-return-left"></i> Kembalikan Buku
+                                    </button>
+                                
+                                    <form id="form-kembalikan" action="{{ route('transaksi.kembalikan', $transaksi->id) }}" method="POST" class="d-none">
                                         @csrf
                                         @method('PUT')
-                                        <button type="submit" class="btn btn-success btn-lg shadow" 
-                                                onclick="return confirm('Pastikan fisik buku dalam keadaan baik. Lanjutkan proses pengembalian?')">
-                                            <i class="bi bi-box-arrow-in-down"></i> Kembalikan Buku
-                                        </button>
                                     </form>
+                                @else
+                                    @if($transaksi->tanggal_dikembalikan <= $transaksi->tanggal_kembali)
+                                        <div class="alert alert-success">
+                                            <i class="bi bi-check-circle"></i> Dikembalikan tepat waktu pada
+                                            {{ $transaksi->tanggal_dikembalikan->format('d M Y') }}
+                                        </div>
+                                    @else
+                                        <div class="alert alert-warning">
+                                            <i class="bi bi-exclamation-triangle"></i> Terlambat dikembalikan!
+                                            Denda: Rp {{ number_format($transaksi->denda, 0, ',', '.') }}
+                                        </div>
+                                    @endif
                                 @endif
                             </div>
                         </div>
@@ -168,4 +181,29 @@
             </div>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btnKembalikan = document.getElementById('btn-kembalikan');
+        
+        if(btnKembalikan) {
+            btnKembalikan.addEventListener('click', function() {
+                Swal.fire({
+                    title: 'Konfirmasi Pengembalian',
+                    text: 'Pastikan fisik buku dalam keadaan baik. Apakah Anda yakin ingin mengembalikan buku ini?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#198754',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Kembalikan!',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('form-kembalikan').submit();
+                    }
+                });
+            });
+        }
+    });
+    </script>
 </x-app-layout>

@@ -110,11 +110,16 @@ class TransaksiController extends Controller
         try {
             DB::transaction(function () use ($id) {
                 $transaksi = Transaksi::findOrFail($id);
+
+                // Cek apakah sudah dikembalikan
+                if ($transaksi->status === 'Dikembalikan') {
+                    throw new \Exception('Buku sudah dikembalikan sebelumnya.');
+                }                
                 
                 // 1. Update transaksi
                 $tanggalDikembalikan = now();
                 $denda = $this->hitungDenda($transaksi, $tanggalDikembalikan);
-                
+
                 $transaksi->update([
                     'status' => 'Dikembalikan',
                     'tanggal_dikembalikan' => $tanggalDikembalikan,

@@ -26,6 +26,26 @@
                     </x-nav-link>
                 </div>
             </div>
+
+            <!-- Search Box -->
+            <div class="hidden sm:flex sm:items-center sm:ml-6">
+                <form action="{{ route('search') }}" method="GET" class="flex items-center">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="Cari buku, anggota, transaksi..."
+                        class="w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                    >
+
+                    <button
+                        type="submit"
+                        class="ml-2 inline-flex items-center px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                    >
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
  
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ml-6">

@@ -82,7 +82,7 @@
                         Filter & Pencarian
                     </div>
                     <div class="card-body">
-                        <form action="{{ route('buku.index') }}" method="GET">
+                        <form action="{{ route('buku.search') }}" method="GET">
                             <div class="row g-3">
                                 {{-- Input Keyword --}}
                                 <div class="col-md-4">
@@ -143,26 +143,21 @@
                     </div>
                 </div>
                 
-                {{-- Form Bulk Delete --}}
-                <form action="{{ route('buku.bulk-delete') }}" method="POST" id="form-bulk-delete">
-                    @csrf
-
                     @if ($bukus->count() > 0)
-                        {{-- Bar Kontrol Massal (Select All & Tombol Delete Massal) --}}
-                        <div class="card card-body bg-light mb-3 shadow-sm py-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="form-check">
-                                    {{-- Spesifikasi: Select All Checkbox --}}
-                                    <input class="form-check-input border-secondary" type="checkbox" id="select-all">
-                                    <label class="form-check-label fw-bold text-secondary" for="select-all">
-                                        Pilih Semua Buku
-                                    </label>
-                                </div>
-                                <button type="button" id="btn-bulk-delete" class="btn btn-sm btn-danger px-3 shadow-sm">
-                                    <i class="bi bi-trash-fill"></i> Hapus Sekaligus
-                                </button>
+                    <div class="card card-body bg-light mb-3 shadow-sm py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="form-check">
+                                <input class="form-check-input border-secondary" type="checkbox" id="select-all">
+                                <label class="form-check-label fw-bold text-secondary" for="select-all">
+                                    Pilih Semua Buku
+                                </label>
                             </div>
+
+                            <button type="button" id="btn-bulk-delete" class="btn btn-sm btn-danger px-3 shadow-sm">
+                                <i class="bi bi-trash-fill"></i> Hapus Sekaligus
+                            </button>
                         </div>
+                    </div>
                     @endif
 
                     {{-- Daftar Buku Menggunakan Reusable Component --}}
@@ -186,7 +181,6 @@
                             @endisset
                         </div>
                     @endforelse
-                </form>
                 
                 @if ($bukus->count() > 0)
                     <div class="text-center mt-4">
@@ -203,49 +197,85 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+    <form action="{{ route('buku.bulk-delete') }}"
+        method="POST"
+        id="form-bulk-delete"
+        style="display:none;">
+        @csrf
+    </form>
 
-@push('scripts')
-<script>
-    // Script Select All
-    document.getElementById('select-all').addEventListener('change', function() {
-        document.querySelectorAll('input[name="buku_ids[]"]').forEach(cb => {
-            cb.checked = this.checked;
-        });
-    });
-
-    document.getElementById('btn-bulk-delete').addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        // Memeriksa apakah ada buku yang dicentang
-        const checkedBoxes = document.querySelectorAll('input[name="buku_ids[]"]:checked');
-        const form = document.getElementById('form-bulk-delete');
-        
-        if (checkedBoxes.length === 0) {
-            Swal.fire({
-                title: 'Peringatan',
-                text: 'Silakan pilih minimal satu buku yang ingin dihapus!',
-                icon: 'warning',
-                confirmButtonColor: '#3085d6',
+    @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.getElementById('select-all')?.addEventListener('change', function() {
+            document.querySelectorAll('input[name="buku_ids[]"]').forEach(cb => {
+                cb.checked = this.checked;
             });
-            return;
-        }
-
-        // Tampilkan SweetAlert jika ada buku yang dipilih
-        Swal.fire({
-            title: 'Konfirmasi Hapus Massal',
-            text: `Apakah Anda yakin ingin menghapus ${checkedBoxes.length} buku yang dipilih sekaligus?`,
-            icon: 'warning', 
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Ya, Hapus Semua!',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.submit(); // Eksekusi submit form ke controller jika user memilih "Ya"
-            }
         });
+
+        document.getElementById('btn-bulk-delete')?.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            const checkedBoxes = document.querySelectorAll('input[name="buku_ids[]"]:checked');
+            const form = document.getElementById('form-bulk-delete');
+
+            form.innerHTML = '@csrf';
+
+            checkedBoxes.forEach(cb => {
+                let input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'buku_ids[]';
+                input.value = cb.value;
+                form.appendChild(input);
+            });
+
+            if (checkedBoxes.length === 0) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Silakan pilih minimal satu buku yang ingin dihapus!',
+                    icon: 'warning',
+                    confirmButtonColor: '#3085d6',
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Konfirmasi Hapus Massal',
+                text: `Apakah Anda yakin ingin menghapus ${checkedBoxes.length} buku yang dipilih sekaligus?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya, Hapus Semua!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    </script>
+
+    @if(session('success'))
+    <script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        timer: 2000,
+        showConfirmButton: false
     });
-</script>
-@endpush
+    </script>
+    @endif
+
+    @if(session('error'))
+    <script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}"
+    });
+    </script>
+    @endif
+    @endpush
+</x-app-layout>

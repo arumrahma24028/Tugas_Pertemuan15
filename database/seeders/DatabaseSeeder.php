@@ -10,7 +10,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            KategoriSeeder::class, // Masukkan ini di baris pertama
+            UserSeeder::class,
+            KategoriSeeder::class,
             BukuSeeder::class,
             AnggotaSeeder::class,
         ]);
